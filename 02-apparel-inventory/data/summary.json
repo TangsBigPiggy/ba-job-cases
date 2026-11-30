@@ -1,0 +1,369 @@
+{
+  "period_days": 90,
+  "sku_count": 390,
+  "sales_units": 192357,
+  "sales_value": 49677972.32,
+  "gross_profit": 23756584.85,
+  "gross_margin": 0.4782116447300279,
+  "ending_inventory_units": 78342,
+  "inventory_cost": 12320079.959999999,
+  "median_turnover_days": 37.21058330234065,
+  "overall_sell_through": 0.7105936852371084,
+  "top2_category_sales_value_share": 0.5175593048440267,
+  "by_category": [
+    {
+      "category": "连衣裙",
+      "sku_count": 90,
+      "sales_units": 59244,
+      "sales_unit_share": 0.3079898314072272,
+      "sales_value": 14339497.28,
+      "sales_value_share": 0.2886490049882132,
+      "gross_margin": 0.47675716494853304,
+      "median_turnover_days": 35.021594684385384,
+      "inventory_cost_share": 0.275521388742675,
+      "sell_through": 0.7274825939069465
+    },
+    {
+      "category": "针织",
+      "sku_count": 80,
+      "sales_units": 39728,
+      "sales_unit_share": 0.20653264502981436,
+      "sales_value": 11371799.54,
+      "sales_value_share": 0.22891029985581343,
+      "gross_margin": 0.48551124917209015,
+      "median_turnover_days": 38.611775921824886,
+      "inventory_cost_share": 0.22408543036761266,
+      "sell_through": 0.708050401896309
+    },
+    {
+      "category": "上衣",
+      "sku_count": 70,
+      "sales_units": 33263,
+      "sales_unit_share": 0.17292326247550127,
+      "sales_value": 8513138.799999999,
+      "sales_value_share": 0.17136647094134053,
+      "gross_margin": 0.4724457188457917,
+      "median_turnover_days": 35.26718069675735,
+      "inventory_cost_share": 0.18287745349990409,
+      "sell_through": 0.6983623766533698
+    },
+    {
+      "category": "裤装",
+      "sku_count": 60,
+      "sales_units": 25856,
+      "sales_unit_share": 0.13441673554900524,
+      "sales_value": 6882752.33,
+      "sales_value_share": 0.13854736835201006,
+      "gross_margin": 0.48252918175249815,
+      "median_turnover_days": 39.70490069499766,
+      "inventory_cost_share": 0.14055091976854345,
+      "sell_through": 0.6971903144043574
+    },
+    {
+      "category": "外套",
+      "sku_count": 50,
+      "sales_units": 19881,
+      "sales_unit_share": 0.10335469985495718,
+      "sales_value": 5029746.379999999,
+      "sales_value_share": 0.10124701442323278,
+      "gross_margin": 0.47085225398581637,
+      "median_turnover_days": 38.86782786885246,
+      "inventory_cost_share": 0.10977492064913515,
+      "sell_through": 0.7026826423496978
+    },
+    {
+      "category": "半身裙",
+      "sku_count": 40,
+      "sales_units": 14385,
+      "sales_unit_share": 0.07478282568349476,
+      "sales_value": 3541037.9899999998,
+      "sales_value_share": 0.07127984143938988,
+      "gross_margin": 0.47658283666140505,
+      "median_turnover_days": 38.845041322314046,
+      "inventory_cost_share": 0.06718988697212969,
+      "sell_through": 0.7141084193804607
+    }
+  ],
+  "by_price_band": [
+    {
+      "price_band": "中端",
+      "sku_count": 179,
+      "sales_value_share": 0.5519420392881286,
+      "gross_profit_share": 0.552195532431506,
+      "gross_margin": 0.47843127535134944,
+      "inventory_cost_share": 0.5331927082720006,
+      "median_turnover_days": 38.90672016048145
+    },
+    {
+      "price_band": "低端",
+      "sku_count": 133,
+      "sales_value_share": 0.2181817573024486,
+      "gross_profit_share": 0.17225430026403812,
+      "gross_margin": 0.377547661452268,
+      "inventory_cost_share": 0.15106171599879778,
+      "median_turnover_days": 21.654135338345863
+    },
+    {
+      "price_band": "高端",
+      "sku_count": 78,
+      "sales_value_share": 0.22987620340942289,
+      "gross_profit_share": 0.2755501673044558,
+      "gross_margin": 0.5732272273420396,
+      "inventory_cost_share": 0.31574557572920164,
+      "median_turnover_days": 64.78196950064786
+    }
+  ],
+  "by_channel": [
+    {
+      "channel": "线上",
+      "sku_count": 241,
+      "sales_value_share": 0.7202805961867809,
+      "median_turnover_days": 29.223529411764705,
+      "sell_through": 0.7585730028738736,
+      "inventory_cost_share": 0.5591391177951414,
+      "gross_margin": 0.4762616597080325
+    },
+    {
+      "channel": "线下",
+      "sku_count": 149,
+      "sales_value_share": 0.2797194038132191,
+      "median_turnover_days": 57.2093023255814,
+      "sell_through": 0.6068144374466892,
+      "inventory_cost_share": 0.44086088220485864,
+      "gross_margin": 0.483232877991114
+    }
+  ],
+  "priority": {
+    "高销量低周转": {
+      "sku_count": 15,
+      "sku_share": 0.038461538461538464,
+      "sales_units": 10701,
+      "sales_unit_share": 0.05563093622795115,
+      "sales_value": 3151739.7800000007,
+      "sales_value_share": 0.06344340625857495,
+      "gross_profit": 1557977.8900000001,
+      "gross_profit_share": 0.0655808863031927,
+      "inventory_units": 7957,
+      "inventory_unit_share": 0.10156748615046846,
+      "inventory_cost": 1287046.2100000002,
+      "inventory_cost_share": 0.10446735850568296,
+      "median_turnover_days": 54.21906693711968,
+      "median_sell_through": 0.6240506329113924,
+      "gross_margin": 0.49432313539539735
+    },
+    "低销量高库存": {
+      "sku_count": 17,
+      "sku_share": 0.04358974358974359,
+      "sales_units": 2600,
+      "sales_unit_share": 0.013516534360589945,
+      "sales_value": 1183740.52,
+      "sales_value_share": 0.023828277699720735,
+      "gross_profit": 643478.94,
+      "gross_profit_share": 0.02708634023210621,
+      "inventory_units": 3922,
+      "inventory_unit_share": 0.05006254627147635,
+      "inventory_cost": 829922.02,
+      "inventory_cost_share": 0.0673633631189517,
+      "median_turnover_days": 135.91836734693877,
+      "median_sell_through": 0.3983739837398374,
+      "gross_margin": 0.5435979668922712
+    },
+    "常规": {
+      "sku_count": 358,
+      "sku_share": 0.9179487179487179,
+      "sales_units": 179056,
+      "sales_unit_share": 0.9308525294114589,
+      "sales_value": 45342492.019999996,
+      "sales_value_share": 0.9127283160417042,
+      "gross_profit": 21555128.02,
+      "gross_profit_share": 0.907332773464701,
+      "inventory_units": 66463,
+      "inventory_unit_share": 0.8483699675780552,
+      "inventory_cost": 10203111.73,
+      "inventory_cost_share": 0.8281692783753655,
+      "median_turnover_days": 35.021594684385384,
+      "median_sell_through": 0.7198756575801052,
+      "gross_margin": 0.4753847232413319
+    }
+  },
+  "high_slow_examples": [
+    {
+      "sku_id": "SKU0085",
+      "category": "连衣裙",
+      "price_band": "高端",
+      "channel": "线下",
+      "sales_units": 741,
+      "ending_inventory_units": 1142,
+      "turnover_days": 138.70445344129556,
+      "inventory_cost": 319725.74000000005,
+      "gross_margin": 0.5849836940409131
+    },
+    {
+      "sku_id": "SKU0226",
+      "category": "上衣",
+      "price_band": "中端",
+      "channel": "线下",
+      "sales_units": 784,
+      "ending_inventory_units": 982,
+      "turnover_days": 112.7295918367347,
+      "inventory_cost": 153987.42,
+      "gross_margin": 0.5072277041040789
+    },
+    {
+      "sku_id": "SKU0154",
+      "category": "针织",
+      "price_band": "中端",
+      "channel": "线下",
+      "sales_units": 733,
+      "ending_inventory_units": 600,
+      "turnover_days": 73.66984993178718,
+      "inventory_cost": 112512.0,
+      "gross_margin": 0.48175989387574614
+    },
+    {
+      "sku_id": "SKU0144",
+      "category": "针织",
+      "price_band": "中端",
+      "channel": "线下",
+      "sales_units": 780,
+      "ending_inventory_units": 673,
+      "turnover_days": 77.65384615384616,
+      "inventory_cost": 108366.46,
+      "gross_margin": 0.5106221317205117
+    },
+    {
+      "sku_id": "SKU0056",
+      "category": "连衣裙",
+      "price_band": "中端",
+      "channel": "线上",
+      "sales_units": 1207,
+      "ending_inventory_units": 645,
+      "turnover_days": 48.09444904722452,
+      "inventory_cost": 102942.0,
+      "gross_margin": 0.4357832219747588
+    },
+    {
+      "sku_id": "SKU0263",
+      "category": "裤装",
+      "price_band": "中端",
+      "channel": "线上",
+      "sales_units": 837,
+      "ending_inventory_units": 497,
+      "turnover_days": 53.44086021505376,
+      "inventory_cost": 69217.19,
+      "gross_margin": 0.4813807998808371
+    },
+    {
+      "sku_id": "SKU0379",
+      "category": "半身裙",
+      "price_band": "中端",
+      "channel": "线下",
+      "sales_units": 503,
+      "ending_inventory_units": 437,
+      "turnover_days": 78.19085487077535,
+      "inventory_cost": 60222.97,
+      "gross_margin": 0.49636370281036424
+    },
+    {
+      "sku_id": "SKU0216",
+      "category": "上衣",
+      "price_band": "中端",
+      "channel": "线下",
+      "sales_units": 667,
+      "ending_inventory_units": 372,
+      "turnover_days": 50.194902548725636,
+      "inventory_cost": 57001.56,
+      "gross_margin": 0.5047671374551567
+    }
+  ],
+  "low_heavy_examples": [
+    {
+      "sku_id": "SKU0350",
+      "category": "外套",
+      "price_band": "高端",
+      "channel": "线下",
+      "sales_units": 97,
+      "ending_inventory_units": 302,
+      "turnover_days": 280.2061855670103,
+      "inventory_cost": 116572.0,
+      "gross_margin": 0.5478611254275406
+    },
+    {
+      "sku_id": "SKU0073",
+      "category": "连衣裙",
+      "price_band": "高端",
+      "channel": "线上",
+      "sales_units": 146,
+      "ending_inventory_units": 262,
+      "turnover_days": 161.50684931506848,
+      "inventory_cost": 71801.1,
+      "gross_margin": 0.6038251366120219
+    },
+    {
+      "sku_id": "SKU0168",
+      "category": "针织",
+      "price_band": "高端",
+      "channel": "线下",
+      "sales_units": 265,
+      "ending_inventory_units": 227,
+      "turnover_days": 77.0943396226415,
+      "inventory_cost": 71194.01,
+      "gross_margin": 0.5467316057982744
+    },
+    {
+      "sku_id": "SKU0299",
+      "category": "裤装",
+      "price_band": "高端",
+      "channel": "线下",
+      "sales_units": 148,
+      "ending_inventory_units": 208,
+      "turnover_days": 126.4864864864865,
+      "inventory_cost": 70093.92,
+      "gross_margin": 0.5523214878777815
+    },
+    {
+      "sku_id": "SKU0236",
+      "category": "上衣",
+      "price_band": "高端",
+      "channel": "线下",
+      "sales_units": 147,
+      "ending_inventory_units": 222,
+      "turnover_days": 135.91836734693877,
+      "inventory_cost": 67228.26,
+      "gross_margin": 0.6108983913244591
+    },
+    {
+      "sku_id": "SKU0165",
+      "category": "针织",
+      "price_band": "高端",
+      "channel": "线下",
+      "sales_units": 91,
+      "ending_inventory_units": 217,
+      "turnover_days": 214.6153846153846,
+      "inventory_cost": 61682.25,
+      "gross_margin": 0.5722669475584982
+    },
+    {
+      "sku_id": "SKU0220",
+      "category": "上衣",
+      "price_band": "中端",
+      "channel": "线下",
+      "sales_units": 149,
+      "ending_inventory_units": 261,
+      "turnover_days": 157.6510067114094,
+      "inventory_cost": 56023.65,
+      "gross_margin": 0.43926332288401254
+    },
+    {
+      "sku_id": "SKU0298",
+      "category": "裤装",
+      "price_band": "高端",
+      "channel": "线下",
+      "sales_units": 224,
+      "ending_inventory_units": 212,
+      "turnover_days": 85.17857142857143,
+      "inventory_cost": 52732.880000000005,
+      "gross_margin": 0.6369977963603461
+    }
+  ]
+}

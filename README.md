@@ -16,8 +16,14 @@
 
 ### 服饰品类销售结构与库存健康度评估
 
-识别高销量低周转与低销量高库存 SKU，并形成补货与清仓的优先级。
+90 天、390 个 SKU。销售额 4,968 万元，期末库存成本 1,232 万元。品类之间销售与库存大体匹配；错配在渠道和价格带。线下贡献 28.0% 的销售额，占 44.1% 的库存成本。低销量高库存 17 个 SKU 只贡献 2.4% 的销售额，周转天数中位数 136 天。
+
+SKU 目录按服饰零售结构构造，随机种子固定，可用脚本复现。不是某一商家的经营抽取。
 
 - [案例说明](02-apparel-inventory/README.md)
-- [分析报告](02-apparel-inventory/ANALYSIS.md)
-- [方法说明](02-apparel-inventory/METHOD.md)
+- [完整分析](02-apparel-inventory/ANALYSIS.md)
+- [指标与规则](02-apparel-inventory/METHOD.md)
+- [SKU 明细](02-apparel-inventory/data/sku_metrics.csv)
+- [优先处理名单](02-apparel-inventory/data/priority_skus.csv)
+
+![销量与周转](02-apparel-inventory/charts/sales_vs_turnover.png)
