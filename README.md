@@ -15,5 +15,6 @@
 通过销量贡献、库存周转与毛利率的交叉分析，识别需优先处理的SKU，并提出补货与清仓建议。
 
 - [详细说明](02-apparel-inventory/README.md)
+- [完整分析报告](02-apparel-inventory/ANALYSIS.md)
 - [方法说明](02-apparel-inventory/METHOD.md)
 - [示例SKU指标](02-apparel-inventory/sample_sku_metrics.csv)
