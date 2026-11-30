@@ -6,7 +6,7 @@
 
 ### 纽约市网约车市场增长质量与服务可靠性分析
 
-基于1.934亿次完成行程数据，分解行程增长与服务时长变动，识别需优先关注的运营区域。
+基于1.934亿次完成行程数据，分解行程增长与服务时长变动，识别需优先关注的运营区域。完整数据管道、Dashboard 与双语报告见 [business-analytics-portfolio](https://github.com/TangsBigPiggy/business-analytics-portfolio/tree/main/02-uber-nyc-growth-quality)。
 
 - [详细说明](01-uber-nyc/README_zh.md)
 
@@ -16,3 +16,4 @@
 
 - [详细说明](02-apparel-inventory/README.md)
 - [方法说明](02-apparel-inventory/METHOD.md)
+- [示例SKU指标](02-apparel-inventory/sample_sku_metrics.csv)
