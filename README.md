@@ -1,20 +1,23 @@
 # Business Analytics Cases
 
-两个决策问题驱动的商业分析案例。每个案例围绕具体经营问题展开，明确指标定义与解读边界，并将分析结果转化为可执行的运营建议。
+两个围绕经营决策展开的商业分析案例。每个案例给出可复核的指标、明确的证据边界，以及可以直接进入运营讨论的建议。
 
-## 案例列表
+## 案例
 
 ### 纽约市网约车市场增长质量与服务可靠性分析
 
-基于1.934亿次完成行程数据，分解行程增长与服务时长变动，识别需优先关注的运营区域。完整数据管道、Dashboard 与双语报告见 [business-analytics-portfolio](https://github.com/TangsBigPiggy/business-analytics-portfolio/tree/main/02-uber-nyc-growth-quality)。
+基于 1.934 亿次完成行程，拆解 2026 年 5 月的行程增长与请求至上车时长变化，并给出优先排查的运营区域。包含双语 Dashboard、执行报告、指标定义与可复现脚本。
 
-- [详细说明](01-uber-nyc/README_zh.md)
+- [中文说明](01-uber-nyc/README_zh.md)
+- [English](01-uber-nyc/README.md)
+- [中文 Dashboard](https://raw.githack.com/TangsBigPiggy/ba-job-cases/main/01-uber-nyc/dashboard/uber_nyc_final_dashboard.html?lang=zh#page-1)
+- [English dashboard](https://raw.githack.com/TangsBigPiggy/ba-job-cases/main/01-uber-nyc/dashboard/uber_nyc_final_dashboard.html?lang=en#page-1)
+- [中文报告](https://raw.githack.com/TangsBigPiggy/ba-job-cases/main/01-uber-nyc/reports/uber_nyc_growth_quality_report_zh.html)
 
 ### 服饰品类销售结构与库存健康度评估
 
-通过销量贡献、库存周转与毛利率的交叉分析，识别需优先处理的SKU，并提出补货与清仓建议。
+识别高销量低周转与低销量高库存 SKU，并形成补货与清仓的优先级。
 
-- [详细说明](02-apparel-inventory/README.md)
-- [完整分析报告](02-apparel-inventory/ANALYSIS.md)
+- [案例说明](02-apparel-inventory/README.md)
+- [分析报告](02-apparel-inventory/ANALYSIS.md)
 - [方法说明](02-apparel-inventory/METHOD.md)
-- [示例SKU指标](02-apparel-inventory/sample_sku_metrics.csv)

@@ -1,6 +1,12 @@
 # 纽约市网约车市场增长质量与服务可靠性分析
 
+[**English**](README.md) | [**中文**](README_zh.md)
+
+**193.4 万次完成行程 · 13 个月 · 纽约市 · Python + DuckDB**
+
 > **核心问题：** 2026 年 5 月行程增长是否伴随服务可靠性下降？运营侧应优先关注哪些区域？
+
+[打开中文 Dashboard](https://raw.githack.com/TangsBigPiggy/ba-job-cases/main/01-uber-nyc/dashboard/uber_nyc_final_dashboard.html?lang=zh#page-1) · [中文执行报告](https://raw.githack.com/TangsBigPiggy/ba-job-cases/main/01-uber-nyc/reports/uber_nyc_growth_quality_report_zh.html)
 
 ## 核心结论
 
@@ -40,3 +46,5 @@
 - 增长导致服务时长上升；
 - 司机供给不足是根因；
 - 基础车费与司机报酬之差代表利润或抽成。
+
+详细指标定义、数据质量说明与复现步骤见仓库其余文件。
