@@ -1,2 +1,22 @@
-# ba-job-cases
-Business analytics case studies for job applications: marketplace reliability and apparel inventory health
+# Business Analytics Job Cases
+
+两个面向求职的商业分析案例，重点体现决策问题驱动、指标定义清晰、解读边界控制与可落地建议。
+
+## 案例
+
+### 1. Uber NYC 市场经营可靠性分析
+
+193.4万次完成行程，分解增长与服务时长变动，识别运营优先关注区域。
+
+- [中文说明](01-uber-nyc/README_zh.md)
+
+### 2. 电商服饰品类销售结构与库存健康度分析
+
+通过销量与周转拆解识别需优先处理的SKU，给出补货与清仓建议。
+
+- [案例说明](02-apparel-inventory/README.md)
+- [方法说明](02-apparel-inventory/METHOD.md)
+
+## 使用说明
+
+案例采用决策问题驱动结构，明确指标定义与解读边界，适合作为商业分析岗位作品集使用。
