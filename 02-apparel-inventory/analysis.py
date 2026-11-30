@@ -276,7 +276,7 @@ def write_charts(df: pd.DataFrame) -> None:
     chart_dir.mkdir(parents=True, exist_ok=True)
 
     def finish(fig, path: Path) -> None:
-        fig.text(0.012, 0.02, "90 天观察窗  ·  构造数据，口径见 METHOD.md", color=muted, fontsize=8.5)
+        fig.text(0.012, 0.02, "观察窗 90 天。指标口径见方法说明。", color=muted, fontsize=8.5)
         fig.savefig(path, dpi=160, bbox_inches="tight", facecolor=paper)
         plt.close(fig)
 
@@ -297,7 +297,7 @@ def write_charts(df: pd.DataFrame) -> None:
         "低销量高库存": (heavy_c, 36, 0.95, 3),
         "高销量低周转": (slow_c, 36, 0.95, 3),
     }
-    labels = {"常规": "常规", "低销量高库存": "停补", "高销量低周转": "收紧补货"}
+    labels = {"常规": "常规", "低销量高库存": "低销量高库存", "高销量低周转": "高销量低周转"}
     for flag in order:
         sub = df[df["priority_flag"] == flag]
         color, size, alpha, z = style[flag]
@@ -317,7 +317,7 @@ def write_charts(df: pd.DataFrame) -> None:
     ax.set_xscale("log")
     ax.set_xlabel("90 天销量（件）", labelpad=8)
     ax.set_ylabel("周转天数", labelpad=8)
-    ax.set_title("先分开两张名单：卖得动但资金慢，和卖不动还占着库存", loc="left", pad=14, fontsize=14, color=ink)
+    ax.set_title("SKU 销量与周转天数", loc="left", pad=14, fontsize=14, color=ink)
     leg = ax.legend(
         frameon=False,
         loc="upper right",
@@ -350,7 +350,7 @@ def write_charts(df: pd.DataFrame) -> None:
     )
     ax.set_xlim(-1.8, 1.6)
     ax.set_xlabel("库存成本占比减销售额占比（个百分点）", labelpad=8)
-    ax.set_title("六个品类都贴着零线，资金错配不在品类", loc="left", pad=14, fontsize=14, color=ink)
+    ax.set_title("分品类库存成本占比与销售额占比之差", loc="left", pad=14, fontsize=14, color=ink)
     bare(ax)
     ax.grid(axis="y", visible=False)
     ax.grid(axis="x", color=rule, linewidth=0.6)
@@ -394,7 +394,7 @@ def write_charts(df: pd.DataFrame) -> None:
     ax.set_yticklabels(order)
     ax.set_xlim(0, 98)
     ax.set_xlabel("周转天数中位数", labelpad=8)
-    ax.set_title("价格带越高，周转越慢，毛利率也越高", loc="left", pad=14, fontsize=14, color=ink)
+    ax.set_title("分价格带周转天数", loc="left", pad=14, fontsize=14, color=ink)
     bare(ax)
     ax.grid(False)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
@@ -428,9 +428,7 @@ def write_charts(df: pd.DataFrame) -> None:
     ax.set_xlim(0, 100)
     ax.invert_yaxis()
     ax.set_xlabel("占比（%）", labelpad=8)
-    offline_sales = ch.loc["线下", "sales_share"]
-    offline_inv = ch.loc["线下", "inv_share"]
-    ax.set_title(f"线下用 {offline_sales:.0f}% 的销售，占着 {offline_inv:.0f}% 的库存成本", loc="left", pad=28, fontsize=14, color=ink)
+    ax.set_title("分渠道销售额占比与库存成本占比", loc="left", pad=28, fontsize=14, color=ink)
     leg = ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0.0, 1.01), ncol=2, borderaxespad=0)
     for text in leg.get_texts():
         text.set_color(muted)
@@ -440,7 +438,10 @@ def write_charts(df: pd.DataFrame) -> None:
     finish(fig, chart_dir / "channel_comparison.png")
 
 def wan(n: float) -> str:
-    return f"{n / 10000:.1f} 万元"
+    value = n / 10000
+    if abs(value) >= 1000:
+        return f"{value:,.1f} 万元"
+    return f"{value:.1f} 万元"
 
 
 def write_workbook(df: pd.DataFrame) -> None:
@@ -470,7 +471,7 @@ def write_workbook(df: pd.DataFrame) -> None:
     heavy = df[df["priority_flag"] == "低销量高库存"]
     slow = df[df["priority_flag"] == "高销量低周转"]
 
-    action = {"低销量高库存": "停补", "高销量低周转": "收紧补货", "常规": "常规"}
+    action = {"低销量高库存": "停止补货", "高销量低周转": "收紧补货", "常规": "常规"}
     work = df.copy()
     work["处理"] = work["priority_flag"].map(action)
     work["单位毛利"] = work["unit_price"] - work["unit_cost"]
@@ -480,22 +481,22 @@ def write_workbook(df: pd.DataFrame) -> None:
     cover = wb.active
     cover.title = "说明"
     cover.sheet_view.showGridLines = False
-    cover["A1"] = "服饰品类库存健康度"
+    cover["A1"] = "服饰品类销售结构与库存健康度评估"
     cover["A1"].font = title_font
     cover.merge_cells("A1:B1")
     lines = [
-        (3, "资金差额"),
-        (4, f"线下库存成本 {wan(offline_inv)}。若占比降到与销售额占比相同，少占 {wan(offline_excess)}。"),
-        (5, f"停补 {len(heavy)} 个 SKU，库存成本 {wan(heavy['inventory_cost'].sum())}，其中 {(heavy['channel']=='线下').sum()} 个在线下。"),
-        (6, f"收紧补货 {len(slow)} 个 SKU，库存成本 {wan(slow['inventory_cost'].sum())}。这批仍有销售，不进清仓。"),
-        (7, "渠道差额和两张名单重叠，两笔金额不能相加，也不能当成一次清仓能收回的现金。"),
-        (9, "口径"),
-        (10, "周转天数 = 期末库存 / 日均销量。售罄率 = 销量 /（销量 + 期末库存），件数口径。"),
-        (11, "毛利率 =（成交价 − 单位成本）× 销量 / 销售额。不含物流、佣金、退货和跌价。"),
-        (12, "停补：品类内销量后 30%，且库存件数占比高于该品类均值。收紧补货：品类内销量前 30%，且周转慢于该品类均值。"),
-        (14, "边界"),
-        (15, "SKU 按服饰零售的品类、价格带和渠道结构构造，随机种子固定。不是某一商家的经营抽取。"),
-        (16, "没有退货、促销让价、在途和交期。补上任意一项后，周转和名单都要重算。"),
+        (3, "主要结果"),
+        (4, f"线下库存成本 {wan(offline_inv)}。按销售额占比折算应为 {wan(offline_matched)}，实际高出 {wan(offline_excess)}。"),
+        (5, f"低销量高库存 SKU {len(heavy)} 个，库存成本 {wan(heavy['inventory_cost'].sum())}，其中线下 {(heavy['channel']=='线下').sum()} 个。建议停止补货。"),
+        (6, f"高销量低周转 SKU {len(slow)} 个，库存成本 {wan(slow['inventory_cost'].sum())}。该类 SKU 仍有销售，建议收紧补货，不列入清仓。"),
+        (7, "线下差额与上述名单存在交叉，金额不宜相加，亦不宜视作可一次性回收的现金。"),
+        (9, "指标口径"),
+        (10, "周转天数 = 期末库存 / 日均销量。售罄率 = 销量 /（销量 + 期末库存），按件数计算。"),
+        (11, "毛利率 =（销售额 − 销量 × 单位成本）/ 销售额。不含物流、佣金、退货及存货跌价。"),
+        (12, "低销量高库存：品类内销量居后 30%，且库存件数占比高于该品类均值。高销量低周转：品类内销量居前 30%，且周转天数高于该品类均值。"),
+        (14, "数据说明"),
+        (15, "SKU 按服饰零售的品类、价格带和渠道结构生成，随机种子固定。该数据并非某一商家的经营抽取。"),
+        (16, "表内不含退货、促销让价、在途库存及供应商交期。上述项目一经纳入，周转天数与名单均需重算。"),
     ]
     for row, text in lines:
         cover.cell(row, 1, text)
@@ -510,8 +511,8 @@ def write_workbook(df: pd.DataFrame) -> None:
     cover.page_setup.fitToWidth = 1
     cover.page_setup.fitToHeight = 1
     cover.sheet_properties.pageSetUpPr.fitToPage = True
-    cover.oddHeader.left.text = "服饰品类库存健康度"
-    cover.oddFooter.left.text = "构造数据，不是某一商家的经营抽取"
+    cover.oddHeader.left.text = "服饰品类销售结构与库存健康度"
+    cover.oddFooter.left.text = "数据按经营结构生成，并非某一商家的经营抽取"
     cover.oddFooter.right.text = "第 &P 页"
     cover.print_title_rows = "1:1"
     cover.page_setup.paperSize = cover.PAPERSIZE_A4
@@ -562,7 +563,7 @@ def write_workbook(df: pd.DataFrame) -> None:
         ws.page_setup.horizontalCentered = True
         ws.sheet_view.zoomScale = 110
         ws.oddHeader.left.text = title
-        ws.oddFooter.left.text = "构造数据 · 口径见说明"
+        ws.oddFooter.left.text = "数据按经营结构生成。指标口径见说明。"
         ws.oddFooter.right.text = "第 &P 页"
         ws.page_margins.left = 0.5
         ws.page_margins.right = 0.5
@@ -570,7 +571,7 @@ def write_workbook(df: pd.DataFrame) -> None:
         ws.page_margins.bottom = 0.6
 
     priority = work[work["处理"] != "常规"].copy()
-    priority["序"] = priority["处理"].map({"停补": 0, "收紧补货": 1})
+    priority["序"] = priority["处理"].map({"停止补货": 0, "收紧补货": 1})
     priority = priority.sort_values(["序", "inventory_cost"], ascending=[True, False])
     priority_out = priority.rename(
         columns={
@@ -665,7 +666,7 @@ def write_workbook(df: pd.DataFrame) -> None:
         ws.auto_filter.ref = f"A{header_row}:{get_column_letter(len(headers))}{cursor - 1}"
         cursor += 2
 
-    paste("渠道。多占为负表示库存成本占比低于销售额占比。", channel_tbl)
+    paste("渠道。多占库存成本为负，表示该渠道库存成本占比低于销售额占比。", channel_tbl)
     # only one autofilter per sheet; the channel filter is the useful one. Clear later filters by keeping the last.
     paste("价格带", band_tbl.drop(columns=[], errors="ignore"))
     paste("品类", cat_tbl)
@@ -827,50 +828,48 @@ def write_docs(df: pd.DataFrame, summary: dict) -> None:
 
     readme = f"""# 服饰品类销售结构与库存健康度评估
 
-> **决策问题：** 在 90 天观察窗内，哪些 SKU 占用了与其销售贡献不匹配的库存资金？补货和清仓应先动哪一批？
-
-观察窗内 **{summary['sku_count']}** 个 SKU，销售额 **{money(summary['sales_value'])}**，毛利率 **{pct(summary['gross_margin'])}**，期末库存成本 **{money(summary['inventory_cost'])}**。周转天数中位数 **{summary['median_turnover_days']:.0f}** 天，件数售罄率 **{pct(summary['overall_sell_through'])}**。
+观察窗为连续 90 天，在售 SKU **{summary['sku_count']}** 个。销售额 **{money(summary['sales_value'])}**，毛利率 **{pct(summary['gross_margin'])}**，期末库存成本 **{money(summary['inventory_cost'])}**。周转天数中位数 **{summary['median_turnover_days']:.0f}** 天，件数售罄率 **{pct(summary['overall_sell_through'])}**。
 
 ## 结论
 
-资金差在线下，不在品类。线下库存成本 **{wan(offline_inv)}**。若占比降到与销售额占比相同，少占 **{wan(offline_excess)}**。六个品类的占比偏差最大 **{max_gap_pp:.1f}** 个百分点。品类毛利率接近，是因为成本率按价格带设定，不是六个品类经营表现相同。
+线下库存成本为 **{wan(offline_inv)}**。按销售额占比折算，对应库存成本为 **{wan(offline_matched)}**，实际高出 **{wan(offline_excess)}**。六个品类中，库存成本占比与销售额占比之差最大为 **{max_gap_pp:.1f}** 个百分点。各品类毛利率接近，原因是成本率按价格带设定，未按品类分别设定。
 
-停补和收紧补货是这笔差额里的处理顺序，不能与差额相加。
+低销量高库存与高销量低周转两份名单用于确定处理顺序。名单内库存已计入相应渠道，不与上述差额重复加总。
 
-1. **低销量高库存** {p_heavy['sku_count']} 个 SKU，库存成本 **{wan(p_heavy['inventory_cost'])}**，只贡献 **{pct(p_heavy['sales_value_share'])}** 的销售额，周转天数中位数 **{p_heavy['median_turnover_days']:.0f}** 天。其中 {len(heavy_off)} 个在线下，库存成本 **{wan(float(heavy_off['inventory_cost'].sum()))}**。这是停补的第一名单。
-2. **高销量低周转** {p_slow['sku_count']} 个 SKU，库存成本 **{wan(p_slow['inventory_cost'])}**，仍贡献 **{pct(p_slow['sales_value_share'])}** 的销售额。其中 {len(slow_off)} 个在线下。动作是收紧补货，不是清仓。
-3. 周转天数中位数线下 **{channels['线下']['median_turnover_days']:.0f}** 天，线上 **{channels['线上']['median_turnover_days']:.0f}** 天。两边不能共用同一套补货天数。
+1. 低销量高库存 SKU **{p_heavy['sku_count']}** 个，库存成本 **{wan(p_heavy['inventory_cost'])}**，销售额占比 **{pct(p_heavy['sales_value_share'])}**，周转天数中位数 **{p_heavy['median_turnover_days']:.0f}** 天。其中 **{len(heavy_off)}** 个为线下，库存成本 **{wan(float(heavy_off['inventory_cost'].sum()))}**。建议停止补货。
+2. 高销量低周转 SKU **{p_slow['sku_count']}** 个，库存成本 **{wan(p_slow['inventory_cost'])}**，销售额占比 **{pct(p_slow['sales_value_share'])}**。其中 **{len(slow_off)}** 个为线下。建议收紧补货，不列入清仓。
+3. 周转天数中位数线下为 **{channels['线下']['median_turnover_days']:.0f}** 天，线上为 **{channels['线上']['median_turnover_days']:.0f}** 天。两个渠道不宜使用同一补货天数。
 
-少占的 **{wan(offline_excess)}** 不是清仓能一次收回的现金。名单里的库存成本已经包含在渠道库存里，不能再加一遍。
+高出的 **{wan(offline_excess)}** 为结构比较结果，不表示可通过清仓一次性回收等额现金。
 
-## 阅读顺序
+## 材料
 
-- [完整分析](ANALYSIS.md)
+- [分析报告](ANALYSIS.md)
 - [指标与规则](METHOD.md)
-- [业务工作簿](data/库存健康度.xlsx)
-- [复现脚本](analysis.py)
+- [库存健康度工作簿](data/库存健康度.xlsx)
+- [计算脚本](analysis.py)
 - [SKU 明细](data/sku_metrics.csv)
 - [优先处理名单](data/priority_skus.csv)
 
 ![销量与周转](charts/sales_vs_turnover.png)
 
-## 数据边界
+## 数据说明
 
-SKU 目录按服饰零售的品类、价格带和渠道结构构造，并用固定随机种子完整计算。它不是某一商家的经营抽取。退货、促销让价、在途库存和供应商交期没有进入本表，所以周转天数是期末库存相对日均销量的代理，不是财务周转率。
+SKU 目录按服饰零售的品类、价格带和渠道结构生成，随机种子固定，可由脚本复现全部计算。该数据并非某一商家的经营抽取。表内不含退货、促销让价、在途库存和供应商交期。周转天数以期末库存除以日均销量计算，与财务周转率不同。
 """
 
     analysis = f"""# 服饰品类销售结构与库存健康度评估
 
-## 决策问题
+## 分析目的
 
-未来一个补货周期里，资金应继续押在哪些 SKU 上，哪些 SKU 应停止补货或进入清仓？判断依据是销量贡献、库存占用和毛利，而不是单一的售罄率。
+确定下一补货周期内应继续补货的 SKU，以及应停止补货或转入清仓的 SKU。判断依据为销量、库存占用和毛利。
 
 ## 范围
 
 - 观察窗：连续 {PERIOD_DAYS} 天。
 - 粒度：{summary['sku_count']} 个在售 SKU，覆盖连衣裙、针织、上衣、裤装、外套、半身裙。
-- 每个 SKU 有主销渠道（线上或线下）、价格带、成交价、单位成本、销量与期末库存。
-- 数据按上述经营结构构造，随机种子固定，脚本可复现。不是某一商家的真实抽取。
+- 每个 SKU 记录主销渠道（线上或线下）、价格带、成交价、单位成本、销量与期末库存。
+- 目录按上述结构生成，随机种子固定。该数据并非某一商家的经营抽取。
 
 ## 结果总览
 
@@ -892,7 +891,7 @@ SKU 目录按服饰零售的品类、价格带和渠道结构构造，并用固�
 
 {md_table(["品类", "SKU", "销售额占比", "毛利率", "周转天数中位数", "库存成本占比", "售罄率"], cat_rows)}
 
-{top_names} 是销售主体，合计 **{pct(top_share)}**。六个品类的库存成本占比与销售额占比之差最大 **{max_gap_pp:.1f}** 个百分点，品类层没有形成需要单独清仓的资金错配。品类毛利率接近，是因为成本率按价格带设定。错配出现在渠道。
+{top_names}合计销售额占比 **{pct(top_share)}**。六个品类的库存成本占比与销售额占比之差最大为 **{max_gap_pp:.1f}** 个百分点，品类之间未形成需单独清仓的库存错配。各品类毛利率接近，原因是成本率按价格带设定。库存与销售的偏差主要出现在渠道。
 
 ![品类对比](charts/category_sales_vs_inventory.png)
 
@@ -900,7 +899,7 @@ SKU 目录按服饰零售的品类、价格带和渠道结构构造，并用固�
 
 {md_table(["价格带", "SKU", "销售额占比", "毛利额占比", "毛利率", "周转天数中位数", "库存成本占比"], band_rows)}
 
-低端用更快的周转换较低的毛利率（中位数 **{bands['低端']['median_turnover_days']:.0f}** 天，毛利率 **{pct(bands['低端']['gross_margin'])}**）。高端毛利率 **{pct(bands['高端']['gross_margin'])}**，周转天数中位数 **{bands['高端']['median_turnover_days']:.0f}** 天，库存成本占比 **{pct(bands['高端']['inventory_cost_share'])}**。中端同时贡献 **{pct(bands['中端']['sales_value_share'])}** 的销售额和 **{pct(bands['中端']['gross_profit_share'])}** 的毛利额，是补货政策的主战场，不是可以套用低端周转目标的一层。
+低端周转天数中位数为 **{bands['低端']['median_turnover_days']:.0f}** 天，毛利率 **{pct(bands['低端']['gross_margin'])}**。高端毛利率 **{pct(bands['高端']['gross_margin'])}**，周转天数中位数 **{bands['高端']['median_turnover_days']:.0f}** 天，库存成本占比 **{pct(bands['高端']['inventory_cost_share'])}**。中端销售额占比 **{pct(bands['中端']['sales_value_share'])}**，毛利额占比 **{pct(bands['中端']['gross_profit_share'])}**，为补货政策的主要区间。高端不宜套用低端的周转天数。
 
 ![价格带](charts/price_band_turn_and_margin.png)
 
@@ -908,17 +907,17 @@ SKU 目录按服饰零售的品类、价格带和渠道结构构造，并用固�
 
 {md_table(["渠道", "SKU", "销售额占比", "周转天数中位数", "售罄率", "库存成本占比", "毛利率"], ch_rows)}
 
-线下 SKU 数少于线上，销售额占比 **{pct(channels['线下']['sales_value_share'])}**，库存成本 **{wan(offline_inv)}**，占比 **{pct(channels['线下']['inventory_cost_share'])}**。按销售额占比配比，线下库存成本应为 **{wan(offline_matched)}**，实际多占 **{wan(offline_excess)}**。件数售罄率比线上低 **{(channels['线上']['sell_through'] - channels['线下']['sell_through']) * 100:.1f}** 个百分点。若两边共用同一个补货天数，这笔差额会留在下一轮。
+线下 SKU 数少于线上。销售额占比 **{pct(channels['线下']['sales_value_share'])}**，库存成本 **{wan(offline_inv)}**，占全部库存成本的 **{pct(channels['线下']['inventory_cost_share'])}**。按销售额占比折算，线下库存成本应为 **{wan(offline_matched)}**，实际高出 **{wan(offline_excess)}**。线下件数售罄率低于线上 **{(channels['线上']['sell_through'] - channels['线下']['sell_through']) * 100:.1f}** 个百分点。若两个渠道使用同一补货天数，该差额将延续至下一周期。
 
 ![渠道](charts/channel_comparison.png)
 
 ## 优先处理的两类 SKU
 
-规则在品类内部比较，避免高价带天然周转慢、基础款天然销量高而被同一条线切掉。
+比较在各品类内部进行，以免高价带因周转较慢、基础款因销量较高而被同一阈值划入名单。
 
-- 高销量低周转：品类内销量位于前 30%，且周转天数高于该品类均值。
-- 低销量高库存：品类内销量位于后 30%，且库存件数占比高于该品类 SKU 的平均占比。
-- 两条同时命中时，归入低销量高库存。销量排名和库存占比很难同时落在两端，本数据集中同时命中 **{int(df['both_rules'].sum())}** 个。
+- 高销量低周转：品类内销量位于前 30%，且周转天数高于该品类平均值。
+- 低销量高库存：品类内销量位于后 30%，且库存件数占该品类库存的比例高于品类内均值。
+- 同时符合两项条件的，归入低销量高库存。本数据中同时符合的 SKU 为 **{int(df['both_rules'].sum())}** 个。
 
 | 名单 | SKU | 销售额占比 | 毛利额占比 | 库存成本 | 库存成本占比 | 周转天数中位数 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -928,7 +927,7 @@ SKU 目录按服饰零售的品类、价格带和渠道结构构造，并用固�
 
 ![SKU 分布](charts/sales_vs_turnover.png)
 
-高销量低周转仍在贡献销售，处理动作是收紧单次补货量、核对在途，并检查价格带是否把周转目标设得过宽。低销量高库存的销售贡献很低。停补名单里 **{len(heavy_off)}** 个在线下，库存成本 **{wan(float(heavy_off['inventory_cost'].sum()))}**，已经算在线下多占的 **{wan(offline_excess)}** 里面，不能另计一笔。清仓深度要看单位毛利，不把高毛利尾货和低毛利尾货放进同一个折扣。
+高销量低周转 SKU 仍有销售，建议减少单次补货量，并核对在途库存及价格带的周转标准。低销量高库存 SKU 的销售贡献较低。其中 **{len(heavy_off)}** 个为线下，库存成本 **{wan(float(heavy_off['inventory_cost'].sum()))}**，已包含在线下高出的 **{wan(offline_excess)}** 之中。清仓折扣应按单位毛利分别确定，不宜对高毛利与低毛利尾货使用同一折扣。
 
 库存成本最高的高销量低周转 SKU：
 
@@ -938,22 +937,22 @@ SKU 目录按服饰零售的品类、价格带和渠道结构构造，并用固�
 
 {md_table(["SKU", "品类", "价格带", "渠道", "销量", "期末库存", "周转天数", "库存成本"], example_rows(summary["low_heavy_examples"]))}
 
-完整名单见 [priority_skus.csv](data/priority_skus.csv)，可筛选的工作簿见 [库存健康度.xlsx](data/库存健康度.xlsx)。
+完整名单见 [priority_skus.csv](data/priority_skus.csv)。可筛选的工作簿见 [库存健康度.xlsx](data/库存健康度.xlsx)。
 
 ## 建议
 
-1. 下一轮补货天数按渠道分开。线下先动。少占的 **{wan(offline_excess)}** 来自配比，不是来自某一个品类。
-2. 停补名单停止补货，用 30 天看售罄和折扣率，不立刻全场降价。这张名单只有 **{wan(p_heavy['inventory_cost'])}**，不是全部差额。
-3. 高销量低周转维持可售，补货覆盖天数降到品类中位数附近。线下不要沿用线上的天数。
-4. 高端单独设周转门槛。用低端的周转天数考核高端，会把正常的深度库存误判成滞销。
-5. 周报只跟踪四列：名单内 SKU 数、库存成本、周转天数中位数、件数售罄率。名单外的常规款不进入周会。
+1. 下一补货周期按渠道分别设定补货天数，线下先行调整。高出的 **{wan(offline_excess)}** 来自渠道配比，并非集中于单一品类。
+2. 低销量高库存名单停止补货，观察 30 日售罄率与折扣率，不立即进行全场降价。该名单库存成本为 **{wan(p_heavy['inventory_cost'])}**，小于渠道差额。
+3. 高销量低周转 SKU 维持在售，补货覆盖天数向品类中位数靠拢。线下不沿用线上天数。
+4. 高端单独设定周转标准。若以低端周转天数考核高端，会将正常的库存深度计入滞销。
+5. 周报列示名单内 SKU 数、库存成本、周转天数中位数和件数售罄率。常规款不列入该项周报。
 
-## 不主张的结论
+## 使用限制
 
-- 不主张收紧补货就一定会提高毛利。少补可能丢销售。
-- 不主张清仓一定提升整体毛利。折扣会吃掉单位毛利，只是换回资金。
-- 不主张线上优于线下是渠道能力差异。本表没有流量、退货和门店面积。
-- 不主张当前库存水平是最优库存。没有交期、缺货损失和需求预测误差。
+- 收紧补货不一定提高毛利。减少补货可能同时减少销售。
+- 清仓不一定提高整体毛利。折扣降低单位毛利，其作用是收回资金。
+- 本表不能说明线上渠道优于线下。数据不含流量、退货和门店面积。
+- 当前库存不表示最优库存。数据不含交期、缺货损失和需求预测误差。
 
 ## 复现
 
@@ -961,14 +960,14 @@ SKU 目录按服饰零售的品类、价格带和渠道结构构造，并用固�
 python analysis.py
 ```
 
-脚本重写 `data/`、`charts/` 和本报告中的数字来源 `data/summary.json`。
+脚本重写 `data/`、`charts/` 及本报告。报告中的数字来自 `data/summary.json`。
 """
 
     method = f"""# 指标、规则与数据说明
 
 ## 观察窗
 
-连续 {PERIOD_DAYS} 天。销量是窗内累计销量，库存是窗期末库存，不是日均库存。
+连续 {PERIOD_DAYS} 天。销量为窗内累计销量，库存为窗期末时点，不取窗内日均库存。
 
 ## 指标
 
@@ -979,8 +978,8 @@ python analysis.py
 | 毛利率 | 毛利额 / 销售额 | 同上 |
 | 库存成本 | 期末库存 × 单位成本 | 不含在途，不含跌价准备 |
 | 周转天数 | 期末库存 /（销量 / {PERIOD_DAYS}） | 用期末库存代替平均库存，快进快出会被低估占用 |
-| 售罄率 | 销量 /（销量 + 期末库存） | 件数口径，不是金额口径 |
-| 品类内销量分位 | 品类内销量的百分位排名 | 前 30% 指分位 ≥ 0.70 |
+| 售罄率 | 销量 /（销量 + 期末库存） | 按件数计算，不按金额计算 |
+| 品类内销量分位 | 品类内销量的百分位排名 | 前 30% 指分位不低于 0.70 |
 
 ## 优先级
 
@@ -990,19 +989,19 @@ python analysis.py
 - 低销量高库存：销量分位 ≤ 0.30，且该 SKU 库存件数 / 品类库存件数 > 品类内这一占比的均值。
 - 同时命中时归入低销量高库存。
 
-规则输出的是处理顺序，不是原因判断。
+规则只确定处理顺序，不判断形成原因。
 
 ## 数据如何产生
 
-`analysis.py` 用种子 `20261130` 生成 {summary['sku_count']} 个 SKU。品类规模、价格带中枢、成本率和渠道销量差是设定的经营结构；每个 SKU 的销量、价格、成本和周转在该结构上随机抽样，并让一小部分线下与高价 SKU 进入更慢的周转。分类结果全部事后计算，不事先指定名单。
+`analysis.py` 以种子 `20261130` 生成 {summary['sku_count']} 个 SKU。品类规模、价格带中枢、成本率和渠道销量差异为设定的经营结构。各 SKU 的销量、价格、成本和周转在该结构上抽样，并使一部分线下 SKU 与高价 SKU 的周转更慢。分类结果均在抽样后计算，不预先指定名单。
 
-因此，报告里的每一个占比都可以由 `data/sku_metrics.csv` 复核，但不能外推为某个真实店铺的经营结果。
+报告中的占比可由 `data/sku_metrics.csv` 复核，不能外推为某一真实店铺的经营结果。
 
-`data/库存健康度.xlsx` 由同一脚本写出，供筛选后交给业务。多占库存成本 = 该渠道库存成本 − 销售额占比 × 全店库存成本。生成工作簿需要 openpyxl。
+`data/库存健康度.xlsx` 由同一脚本生成，供筛选后提交业务部门。多占库存成本 = 该渠道库存成本 − 销售额占比 × 全部库存成本。生成工作簿需要 openpyxl。
 
 ## 未纳入的字段
 
-退货、售后来量、促销让价、在途采购、供应商交期、渠道佣金、门店租金、缺货损失。补上其中任意一项后，周转天数和毛利率都要重算，名单可能变化。
+退货、售后数量、促销让价、在途采购、供应商交期、渠道佣金、门店租金、缺货损失。上述项目一经纳入，周转天数和毛利率均需重算，名单可能变化。
 """
 
     (OUT / "README.md").write_text(readme, encoding="utf-8")
