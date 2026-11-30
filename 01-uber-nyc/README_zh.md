@@ -1,50 +1,53 @@
 # 纽约市网约车市场增长质量与服务可靠性分析
 
-[**English**](README.md) | [**中文**](README_zh.md)
+[English](README_en.md)
 
-**193.4 万次完成行程 · 13 个月 · 纽约市 · Python + DuckDB**
+**1.934 亿次完成行程 · 13 个月 · 公共行程数据 · Python / DuckDB**
 
-> **核心问题：** 2026 年 5 月行程增长是否伴随服务可靠性下降？运营侧应优先关注哪些区域？
+> 2026 年 5 月行程在增长。请求至上车时长有没有一起变差，运营应先看哪些区域？
 
-[打开中文 Dashboard](https://raw.githack.com/TangsBigPiggy/ba-job-cases/main/01-uber-nyc/dashboard/uber_nyc_final_dashboard.html?lang=zh#page-1) · [中文执行报告](https://raw.githack.com/TangsBigPiggy/ba-job-cases/main/01-uber-nyc/reports/uber_nyc_growth_quality_report_zh.html)
+## 结果
 
-## 核心结论
+2026 年 5 月完成行程同比 **+2.1%**，至 **1,535 万次**。平均请求至上车时长 **+8.8%**，至 **5.49 分钟**；P90 **+16.9%**，至 **10.44 分钟**。
 
-2026 年 5 月完成行程同比增长 **2.1%** 至 **1,535 万次**。同期平均请求至上车时长上升 **8.8%** 至 **5.49 分钟**，P90 上升 **16.9%** 至 **10.44 分钟**。
+全市平均时长增加 **0.442 分钟**。拆开之后，行政区内部变化 **+0.449 分钟**，地理结构变化 **−0.008 分钟**，两项加总回到观测值。曼哈顿与布鲁克林的新增行程相当于全市净增的 **100.7%**，其余行政区的减少抵消了一部分。平均时长则在五个行政区都上升。
 
-经验证的分解显示，时长增加主要来自各行政区内部变化（**+0.449 分钟**），地理结构变化仅抵消 **0.008 分钟**。曼哈顿与布鲁克林合计新增行程相当于全市净增长的 **100.7%**。
+23 个分区同时满足高体量（完成行程位于第 75 百分位及以上）和慢于全市平均，覆盖 **299 万次**，占当月 **19.5%**。按超出全市平均的时长负担排序，机场排在最前。凌晨 3 点的平均时长同比上升 **18.5%**，是各小时里最大的一档。
 
-23 个出租车分区同时满足高体量与高于全市平均的请求至上车时长，覆盖 **299 万次**行程（19.5%）。机场区域承担最大估算超额时长负担。
+这是增长与服务时长的同向记录，不是因果结论。
 
-本分析记录增长与服务时长的同向变动，不建立因果关系，也不诊断司机供给不足。
+[打开中文看板](https://raw.githack.com/TangsBigPiggy/ba-job-cases/main/01-uber-nyc/dashboard/uber_nyc_final_dashboard.html?lang=zh#page-1) · [中文执行报告](https://raw.githack.com/TangsBigPiggy/ba-job-cases/main/01-uber-nyc/reports/uber_nyc_growth_quality_report_zh.html) · [指标定义](docs/METRIC_DEFINITIONS_zh.md)
 
-## 主要发现
+## 看板
 
-1. 行程增长温和，但服务时长恶化幅度更大。
-2. 时长上升主要来自行政区内部，非地理结构转移所致。
-3. 增长高度集中于曼哈顿与布鲁克林，服务恶化则覆盖全部行政区。
-4. 23 个分区构成运营优先关注列表，机场负担最高。
-5. 凌晨时段恶化最为明显。
+三页，中英文切换，数字与下面的表同一套。
 
-## 运营建议
+[![市场概览](assets/dashboard/dashboard-cover-zh.jpg)](https://raw.githack.com/TangsBigPiggy/ba-job-cases/main/01-uber-nyc/dashboard/uber_nyc_final_dashboard.html?lang=zh#page-1)
 
-- 优先保障机场服务质量，复盘深夜及凌晨上车流程。
-- 对 23 个优先分区开展局部诊断，再考虑更广泛的需求刺激。
-- 将 00:00–07:00 设为重点监控时窗，同时跟踪完成行程、平均时长与 P90。
-- 作出因果判断前，需补充未服务请求、取消、司机在线时长及动态加价等内部数据。
+[![市场效率](assets/dashboard/dashboard-page-2-marketplace-efficiency-zh.jpg)](https://raw.githack.com/TangsBigPiggy/ba-job-cases/main/01-uber-nyc/dashboard/uber_nyc_final_dashboard.html?lang=zh#page-2)
 
-## 方法要点
+[![增长质量与优先区域](assets/dashboard/dashboard-page-3-growth-quality-priorities-zh.jpg)](https://raw.githack.com/TangsBigPiggy/ba-job-cases/main/01-uber-nyc/dashboard/uber_nyc_final_dashboard.html?lang=zh#page-3)
 
-- 仅纳入完成行程（HV0003）；请求至上车时长限定于 0–60 分钟。
-- 分解将全市时长变化拆分为行政区内部变动与地理结构变动，二者可复原观测值。
-- 优先级代理规则：完成行程位于第 75 百分位及以上，且平均时长高于全市水平。该排序仅用于运营关注，不构成因果证明。
-- 公共数据不含未服务需求、取消、司机在线时长与动态加价，因果推断因此不作。
+## 建议
 
-## 解读边界
+- 先保机场的上车体验，再考虑刺激需求。深夜和凌晨的排队、放行、上车流程单独复盘。
+- 23 个优先分区做局部排查。没有内部供需数据之前，不做全市范围的需求刺激。
+- 把 00:00–07:00 设为监控时窗。完成行程、平均时长、P90 一起看，不单看单量。
+- 要判断原因，需要未服务请求、取消、司机在线时长和动态加价。这四项不在公共数据里。
 
-本分析不主张：
-- 增长导致服务时长上升；
-- 司机供给不足是根因；
-- 基础车费与司机报酬之差代表利润或抽成。
+## 分析怎么做的
 
-详细指标定义、数据质量说明与复现步骤见仓库其余文件。
+| 步骤 | 做法 |
+| --- | --- |
+| 指标 | 只计完成行程。请求至上车时长限制在 0–60 分钟。均值和 P90 分开报。 |
+| 拆解 | 全市时长变化拆成行政区内部变化和地理结构变化，两项必须加总回到观测值。 |
+| 排序 | 体量在第 75 百分位及以上，且平均时长高于全市。按超额时长负担排序。这是排查名单，不是供给不足的证明。 |
+| 交付 | 一页执行报告，加一份不依赖外部脚本的三页看板。 |
+
+口径、数据限制和复现命令分别在 [指标定义](docs/METRIC_DEFINITIONS_zh.md)、[数据限制](docs/DATA_QUALITY_AND_CAVEATS_zh.md)、[复现](docs/REPRODUCTION_zh.md)。加工后的分区、日期和小时指标在 `data/processed/`。原始约 6 GB 的月度文件不放进仓库。
+
+## 不主张
+
+- 增长导致了时长上升。
+- 司机供给不足是原因。
+- 基础车费和司机报酬的差额是利润或抽成。

@@ -8,11 +8,13 @@
 
 基于 1.934 亿次完成行程，拆解 2026 年 5 月的行程增长与请求至上车时长变化，并给出优先排查的运营区域。包含双语 Dashboard、执行报告、指标定义与可复现脚本。
 
-- [中文说明](01-uber-nyc/README_zh.md)
-- [English](01-uber-nyc/README.md)
+- [案例说明](01-uber-nyc/README.md)
+- [English](01-uber-nyc/README_en.md)
 - [中文 Dashboard](https://raw.githack.com/TangsBigPiggy/ba-job-cases/main/01-uber-nyc/dashboard/uber_nyc_final_dashboard.html?lang=zh#page-1)
 - [English dashboard](https://raw.githack.com/TangsBigPiggy/ba-job-cases/main/01-uber-nyc/dashboard/uber_nyc_final_dashboard.html?lang=en#page-1)
 - [中文报告](https://raw.githack.com/TangsBigPiggy/ba-job-cases/main/01-uber-nyc/reports/uber_nyc_growth_quality_report_zh.html)
+
+[![看板](01-uber-nyc/assets/dashboard/dashboard-cover-zh.jpg)](01-uber-nyc/README.md)
 
 ### 服饰品类销售结构与库存健康度评估
 

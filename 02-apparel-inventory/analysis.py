@@ -247,67 +247,117 @@ def build_summary(df: pd.DataFrame) -> dict:
 
 
 def write_charts(df: pd.DataFrame) -> None:
-    plt.rcParams["font.sans-serif"] = [
-        "Noto Sans CJK JP",
-        "Noto Sans CJK SC",
-        "Source Han Sans SC",
-        "WenQuanYi Zen Hei",
-        "DejaVu Sans",
-    ]
-    plt.rcParams["axes.unicode_minus"] = False
+    paper = "#F6F4F1"
+    ink = "#24302B"
+    muted = "#7A736C"
+    rule = "#E4DDD4"
+    sales_c = "#2F4A45"
+    inv_c = "#C4B2A1"
+    slow_c = "#8C4A32"
+    heavy_c = "#3E5166"
+    plain_c = "#DDD7CF"
+
+    plt.rcParams.update(
+        {
+            "font.sans-serif": ["WenQuanYi Zen Hei", "Noto Sans CJK SC", "DejaVu Sans"],
+            "axes.unicode_minus": False,
+            "figure.facecolor": paper,
+            "axes.facecolor": paper,
+            "savefig.facecolor": paper,
+            "text.color": ink,
+            "axes.labelcolor": ink,
+            "xtick.color": muted,
+            "ytick.color": ink,
+            "axes.edgecolor": rule,
+            "font.size": 11,
+        }
+    )
     chart_dir = OUT / "charts"
     chart_dir.mkdir(parents=True, exist_ok=True)
 
-    colors = {"高销量低周转": "#C2410C", "低销量高库存": "#1D4ED8", "常规": "#CBD5E1"}
+    def finish(fig, path: Path) -> None:
+        fig.text(0.012, 0.02, "90 天观察窗  ·  构造数据，口径见 METHOD.md", color=muted, fontsize=8.5)
+        fig.savefig(path, dpi=160, bbox_inches="tight", facecolor=paper)
+        plt.close(fig)
 
-    # 1. sales vs turnover
-    fig, ax = plt.subplots(figsize=(9.2, 5.6), dpi=140)
-    for flag, sub in df.groupby("priority_flag"):
+    def bare(ax) -> None:
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.spines["left"].set_color(rule)
+        ax.spines["bottom"].set_color(rule)
+        ax.tick_params(length=0)
+        ax.grid(axis="y", color=rule, linewidth=0.6, zorder=0)
+        ax.set_axisbelow(True)
+
+    # 1. scatter
+    fig, ax = plt.subplots(figsize=(10.4, 6.1))
+    order = ["常规", "低销量高库存", "高销量低周转"]
+    style = {
+        "常规": (plain_c, 16, 0.85, 1),
+        "低销量高库存": (heavy_c, 36, 0.95, 3),
+        "高销量低周转": (slow_c, 36, 0.95, 3),
+    }
+    labels = {"常规": "常规", "低销量高库存": "停补", "高销量低周转": "收紧补货"}
+    for flag in order:
+        sub = df[df["priority_flag"] == flag]
+        color, size, alpha, z = style[flag]
         ax.scatter(
             sub["sales_units"],
             sub["turnover_days"],
-            s=18,
-            alpha=0.75,
-            c=colors[flag],
-            label=f"{flag}（{len(sub)}）",
+            s=size,
+            c=color,
+            alpha=alpha,
             linewidths=0,
+            zorder=z,
+            label=f"{labels[flag]}  {len(sub)}",
         )
+    med = float(df["turnover_days"].median())
+    ax.axhline(med, color=muted, linewidth=0.7, linestyle=(0, (2, 3)), zorder=2)
+    ax.text(df["sales_units"].max() * 0.98, med + 4, f"中位数 {med:.0f} 天", color=muted, fontsize=9, ha="right")
     ax.set_xscale("log")
-    ax.set_xlabel("90 天销量（件，对数轴）")
-    ax.set_ylabel("库存周转天数")
-    ax.set_title("SKU 销量与周转天数")
-    ax.legend(frameon=False, loc="upper right")
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    fig.tight_layout()
-    fig.savefig(chart_dir / "sales_vs_turnover.png")
-    plt.close(fig)
+    ax.set_xlabel("90 天销量（件）", labelpad=8)
+    ax.set_ylabel("周转天数", labelpad=8)
+    ax.set_title("先分开两张名单：卖得动但资金慢，和卖不动还占着库存", loc="left", pad=14, fontsize=14, color=ink)
+    leg = ax.legend(
+        frameon=False,
+        loc="upper right",
+        handletextpad=0.4,
+        labelspacing=0.6,
+    )
+    for text in leg.get_texts():
+        text.set_color(muted)
+    bare(ax)
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    finish(fig, chart_dir / "sales_vs_turnover.png")
 
-    # 2. category sales value vs inventory cost share
+    # 2. category gap
     cat = (
         df.groupby("category", as_index=False)
         .agg(sales_value=("sales_value", "sum"), inventory_cost=("inventory_cost", "sum"))
-        .sort_values("sales_value", ascending=False)
     )
-    cat["sales_share"] = cat["sales_value"] / cat["sales_value"].sum()
-    cat["inv_share"] = cat["inventory_cost"] / cat["inventory_cost"].sum()
-    fig, ax = plt.subplots(figsize=(9.2, 5.4), dpi=140)
-    x = np.arange(len(cat))
-    w = 0.38
-    ax.bar(x - w / 2, cat["sales_share"] * 100, width=w, color="#0F766E", label="销售额占比")
-    ax.bar(x + w / 2, cat["inv_share"] * 100, width=w, color="#B45309", label="库存成本占比")
-    ax.set_xticks(x)
-    ax.set_xticklabels(cat["category"])
-    ax.set_ylabel("占比（%）")
-    ax.set_title("品类销售额占比与库存成本占比")
-    ax.legend(frameon=False)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    fig.tight_layout()
-    fig.savefig(chart_dir / "category_sales_vs_inventory.png")
-    plt.close(fig)
+    cat["sales_share"] = cat["sales_value"] / cat["sales_value"].sum() * 100
+    cat["inv_share"] = cat["inventory_cost"] / cat["inventory_cost"].sum() * 100
+    cat["gap"] = cat["inv_share"] - cat["sales_share"]
+    cat = cat.sort_values("sales_share", ascending=True).reset_index(drop=True)
+    ys = np.arange(len(cat))
+    fig, ax = plt.subplots(figsize=(10.4, 5.6))
+    ax.axvline(0, color=ink, linewidth=0.8, zorder=1)
+    ax.hlines(ys, 0, cat["gap"], color=inv_c, linewidth=1.4, zorder=2)
+    ax.scatter(cat["gap"], ys, s=42, color=sales_c, zorder=3)
+    ax.set_yticks(ys)
+    ax.set_yticklabels(
+        [f"{r.category}    销售 {r.sales_share:.1f}%  ·  库存 {r.inv_share:.1f}%" for r in cat.itertuples()]
+    )
+    ax.set_xlim(-1.8, 1.6)
+    ax.set_xlabel("库存成本占比减销售额占比（个百分点）", labelpad=8)
+    ax.set_title("六个品类都贴着零线，资金错配不在品类", loc="left", pad=14, fontsize=14, color=ink)
+    bare(ax)
+    ax.grid(axis="y", visible=False)
+    ax.grid(axis="x", color=rule, linewidth=0.6)
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    finish(fig, chart_dir / "category_sales_vs_inventory.png")
 
-    # 3. price band
+    # 3. price band lollipop
     order = ["低端", "中端", "高端"]
     band = (
         df.groupby("price_band")
@@ -323,23 +373,34 @@ def write_charts(df: pd.DataFrame) -> None:
         )
         .reindex(order)
     )
-    fig, ax1 = plt.subplots(figsize=(8.4, 5.2), dpi=140)
-    ax1.bar(order, band["median_days"], color="#1E3A5F", width=0.55, label="周转天数中位数")
-    ax1.set_ylabel("周转天数中位数")
-    ax2 = ax1.twinx()
-    ax2.plot(order, band["margin"], color="#B45309", marker="o", linewidth=2, label="毛利率")
-    ax2.set_ylabel("毛利率（%）")
-    ax2.set_ylim(0, 80)
-    ax1.set_title("价格带：周转天数与毛利率")
-    h1, l1 = ax1.get_legend_handles_labels()
-    h2, l2 = ax2.get_legend_handles_labels()
-    ax1.legend(h1 + h2, l1 + l2, frameon=False, loc="upper left")
-    ax1.spines["top"].set_visible(False)
-    fig.tight_layout()
-    fig.savefig(chart_dir / "price_band_turn_and_margin.png")
-    plt.close(fig)
+    fig, ax = plt.subplots(figsize=(10.4, 4.8))
+    ys = [2, 1, 0]
+    for y, name in zip(ys, order):
+        days = float(band.loc[name, "median_days"])
+        ax.hlines(y, 0, days, color=inv_c, linewidth=2.2, zorder=2)
+        ax.scatter([days], [y], s=56, color=sales_c, zorder=3)
+        ax.text(days + 1.6, y, f"{days:.0f} 天", va="center", color=ink, fontsize=12)
+        ax.text(
+            78,
+            y,
+            f"毛利率 {band.loc[name, 'margin']:.1f}%\n库存成本 {band.loc[name, 'inv_share']:.1f}%",
+            va="center",
+            ha="left",
+            color=muted,
+            fontsize=9.5,
+            linespacing=1.35,
+        )
+    ax.set_yticks(ys)
+    ax.set_yticklabels(order)
+    ax.set_xlim(0, 98)
+    ax.set_xlabel("周转天数中位数", labelpad=8)
+    ax.set_title("价格带越高，周转越慢，毛利率也越高", loc="left", pad=14, fontsize=14, color=ink)
+    bare(ax)
+    ax.grid(False)
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    finish(fig, chart_dir / "price_band_turn_and_margin.png")
 
-    # 4. channel: days and mix on separate axes so the units are not compared directly
+    # 4. channel: one comparison, days written into the labels
     ch = (
         df.groupby("channel")
         .apply(
@@ -352,29 +413,31 @@ def write_charts(df: pd.DataFrame) -> None:
             ),
             include_groups=False,
         )
-        .reindex(["线上", "线下"])
+        .reindex(["线下", "线上"])
     )
-    fig, axes = plt.subplots(1, 2, figsize=(9.2, 4.8), dpi=140)
-    axes[0].bar(ch.index, ch["median_days"], color=["#0F766E", "#B45309"], width=0.55)
-    axes[0].set_ylabel("天")
-    axes[0].set_title("周转天数中位数")
-    x = np.arange(len(ch))
-    w = 0.36
-    axes[1].bar(x - w / 2, ch["sales_share"], width=w, color="#0F766E", label="销售额占比")
-    axes[1].bar(x + w / 2, ch["inv_share"], width=w, color="#B45309", label="库存成本占比")
-    axes[1].set_xticks(x)
-    axes[1].set_xticklabels(ch.index)
-    axes[1].set_ylabel("占比（%）")
-    axes[1].set_title("销售与库存成本")
-    axes[1].legend(frameon=False)
-    for ax in axes:
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-    fig.suptitle("线上与线下", y=1.02)
-    fig.tight_layout()
-    fig.savefig(chart_dir / "channel_comparison.png", bbox_inches="tight")
-    plt.close(fig)
-
+    fig, ax = plt.subplots(figsize=(10.4, 4.6))
+    y = np.arange(len(ch))
+    h = 0.32
+    ax.barh(y + h / 2, ch["sales_share"], height=h, color=sales_c, label="销售额占比", zorder=2)
+    ax.barh(y - h / 2, ch["inv_share"], height=h, color=inv_c, label="库存成本占比", zorder=2)
+    for i, name in enumerate(ch.index):
+        ax.text(ch.loc[name, "sales_share"] + 0.8, i + h / 2, f"{ch.loc[name, 'sales_share']:.1f}%", va="center", color=sales_c, fontsize=10)
+        ax.text(ch.loc[name, "inv_share"] + 0.8, i - h / 2, f"{ch.loc[name, 'inv_share']:.1f}%", va="center", color="#8A7564", fontsize=10)
+    ax.set_yticks(y)
+    ax.set_yticklabels([f"{name}   周转 {ch.loc[name, 'median_days']:.0f} 天" for name in ch.index])
+    ax.set_xlim(0, 100)
+    ax.invert_yaxis()
+    ax.set_xlabel("占比（%）", labelpad=8)
+    offline_sales = ch.loc["线下", "sales_share"]
+    offline_inv = ch.loc["线下", "inv_share"]
+    ax.set_title(f"线下用 {offline_sales:.0f}% 的销售，占着 {offline_inv:.0f}% 的库存成本", loc="left", pad=28, fontsize=14, color=ink)
+    leg = ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0.0, 1.01), ncol=2, borderaxespad=0)
+    for text in leg.get_texts():
+        text.set_color(muted)
+    bare(ax)
+    ax.grid(False)
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    finish(fig, chart_dir / "channel_comparison.png")
 
 def md_table(headers: list[str], rows: list[list[str]]) -> str:
     head = "| " + " | ".join(headers) + " |"
